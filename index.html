@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BT100-2J Pump Panel v01</title>
-<script>addEventListener('error',function(e){var d=document.createElement('pre');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:999;margin:0;padding:8px;background:#b00;color:#fff;font:12px monospace;white-space:pre-wrap';d.textContent='Index v01 error: '+e.message+' (line '+e.lineno+')';(document.body||document.documentElement).appendChild(d)})</script>
+<title>BT100-2J Pump Panel V1.15</title>
+<script>addEventListener('error',function(e){var d=document.createElement('pre');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:999;margin:0;padding:8px;background:#b00;color:#fff;font:12px monospace;white-space:pre-wrap';d.textContent='Index V1.15 error: '+e.message+' (line '+e.lineno+')';(document.body||document.documentElement).appendChild(d)})</script>
 <style>
 :root{--bg:#e8eef0;--card:#fff;--ink:#12262e;--mute:#587079;--line:#d0dce0;--acc:#0b7a8c;--go:#1c9a52;--stop:#d24545;--r:14px}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1a1f;--card:#15262d;--ink:#e6f0f3;--mute:#8ba3ac;--line:#2a3f48;--acc:#3bb8cb;--go:#3ccf7a;--stop:#ef6b6b}}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
 main{max-width:460px;margin:0 auto;display:grid;gap:14px}
 main.wide{max-width:1000px}
@@ -41,6 +41,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 #conn.off{background:var(--card);color:var(--ink);border-color:var(--line)}
 #go,#sGo{font-size:20px;font-weight:700;min-height:64px;color:#fff;background:var(--go);border-color:var(--go)}
 #go{width:100%}#sGo{flex:1}
+#sLoop{font-size:18px;font-weight:700;min-height:64px;padding:0 14px;background:#2b3a40;border-color:#4a595f;color:#8fa1a8}#sLoop.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 9px var(--acc)}
 #go.running,#sGo.running{background:var(--stop);border-color:var(--stop)}
 #status,#note,#seqStatus,#seqPump{text-align:center;color:var(--mute);margin:10px 0 0;min-height:22px}
 #note{font-size:14px;margin:0}
@@ -49,11 +50,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .9s linear}
 #left{font-size:28px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin-top:10px}
+#note:empty{display:none}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--stop)}
+.dot.green{background:var(--go)}.dot.yellow{background:#e0a800}.dot.red{background:var(--stop)}
+.dot.blink{animation:blink 1s infinite steps(1,end)}
+@keyframes blink{0%{opacity:1}50%{opacity:.15}}
+.dot.spin{background:transparent;border:3px solid var(--line);border-top-color:var(--acc);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#gcv{width:100%;height:190px;display:block}
+#graphCard select,#graphCard button{min-height:36px;padding:6px 10px}
 /* ---- Step Sequencer ---- */
 #tools{display:flex;gap:8px;flex-wrap:wrap}
 #tools button{min-height:40px;padding:8px 14px;font-weight:600}
-#canvas{position:relative;overflow:auto;height:480px;background:var(--card) radial-gradient(var(--line) 1px,transparent 1px) 0 0/20px 20px;border:1px solid var(--line);border-radius:var(--r)}
-#stage{position:relative;width:1100px;height:560px}
+#wfName{flex:1;min-width:140px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:1000;padding:16px}.dbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:340px;width:100%}.dbox p{margin:0 0 16px;font-weight:600;text-align:center}#dlgYes{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}#dlgYes.danger{background:var(--stop);border-color:var(--stop)}#dlgIn{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:-4px 0 16px}
+#libList{display:grid;gap:6px;margin-top:10px}.lrow{display:flex;align-items:center;gap:8px}.lrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow button{min-height:36px;padding:6px 10px}
+#canvas{position:relative;overflow:hidden;cursor:grab;touch-action:none;height:640px;resize:vertical;background:var(--card) radial-gradient(var(--line) 1px,transparent 1px) 0 0/20px 20px;border:1px solid var(--line);border-radius:var(--r)}
+#stage{position:relative;width:2400px;height:1400px;transform-origin:0 0}
+#canvas.pan{cursor:grabbing}
+#zbar{position:absolute;right:10px;top:10px;z-index:5;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;cursor:default}#zbar button{min-height:34px;min-width:34px;padding:2px 8px}#zbar span{min-width:44px;text-align:center;font-size:13px;color:var(--mute)}
 #svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .edge{fill:none;stroke:var(--ink);stroke-width:2.5;opacity:.75}
 .tmp{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:6 4}
@@ -62,8 +77,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 .edx text{fill:#fff;font:700 13px sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .box{position:absolute;width:176px;background:var(--card);border:2px solid var(--c);border-radius:12px;box-shadow:0 2px 8px #0002;font-size:14px;user-select:none}
 .box .hd{display:flex;justify-content:space-between;align-items:center;padding:5px 6px 5px 10px;background:var(--c);color:#fff;border-radius:9px 9px 0 0;font-weight:700;cursor:grab;touch-action:none}
-.box .x{min-height:0;width:24px;height:24px;padding:0;border-radius:50%;border:0;background:#0003;color:#fff;font-size:16px;line-height:1}
+.box .x,.box .ren{min-height:0;width:24px;height:24px;padding:0;margin-left:4px;flex:none;border-radius:50%;border:0;background:#0003;color:#fff;font-size:15px;line-height:1}.box .hd>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0}.vg small{display:block;color:var(--mute);font-size:12px}.vg b{font-size:20px;font-variant-numeric:tabular-nums}
+#vLoops{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}#vLoops span{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line)}
+#volCard details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}#volCard summary{cursor:pointer;font-weight:600;color:var(--mute)}
+.ct{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.ct th{color:var(--mute);font-weight:500;text-align:center}.ct td{text-align:center;padding:2px}.ct input{width:64px;font:inherit;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center}
+.cf{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}.cf label{display:flex;gap:6px;align-items:center;color:var(--mute)}.cf input{width:80px;font:inherit;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center}
 .box .bd{padding:8px;display:grid;gap:6px}
+.box .dirs{display:flex;gap:6px}.box .dirs b{flex:1}
+.box .dirb{flex:1;min-height:0;padding:5px 2px;font:inherit;font-size:13px;font-weight:600;border-radius:6px;border:1px solid #4a595f;background:#2b3a40;color:#8fa1a8;cursor:pointer}
+.box .dirb.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 0 9px var(--c)}
 .box label{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--mute)}
 .box input,.box .bd select{width:78px;min-height:0;font:inherit;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center}
 .port{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--c);touch-action:none}
@@ -79,11 +102,28 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 #nameLayer{position:absolute;left:0;top:0;pointer-events:none;z-index:99}
 #nameLayer span{position:absolute;font:10px/1 monospace;background:#e0245e;color:#fff;padding:1px 3px;border-radius:3px;white-space:nowrap}
 </style></head><body><main>
-<header data-name="app.header"><h1 data-name="app.title">BT100-2J Pump Panel <small data-name="app.version">v01</small></h1>
+<header data-name="app.header"><h1 data-name="app.title"><span id="dot" class="dot red" role="img" aria-label="Not connected" title="Not connected" data-name="app.statusDot"></span>BT100-2J Pump Panel <small data-name="app.version">V1.15</small></h1>
 <nav data-name="app.menu"><button id="tabPanel" class="on" data-name="app.menu.panel">Pump Panel</button><button id="tabSeq" data-name="app.menu.sequencer">Step Sequencer</button></nav>
 <span id="link" class="chip" data-name="app.chip">Not connected</span></header>
 <button id="conn" data-name="app.btn.connect">Connect</button>
 <p id="note" data-name="app.note"></p>
+<section class="card" id="graphCard" data-name="app.graph">
+<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Live flow</h2>
+<div class="row" style="gap:6px"><select id="gWin" data-name="app.graph.window" aria-label="Time window"><option value="60000" selected>1 min</option><option value="30000">30 sec</option><option value="15000">15 sec</option></select><button id="gClear" data-name="app.graph.clear">Clear</button></div></div>
+<canvas id="gcv" data-name="app.graph.canvas" role="img" aria-label="Live graph of pump flow rate in rpm against time"></canvas>
+<p class="hint" style="margin:6px 0 0">Flow rate in rpm. Above the line = clockwise, below = counter-clockwise. Solid = pump, dashed = test run.</p></section>
+
+<section class="card" id="volCard" data-name="app.volume">
+<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Volume <span id="vSrc" class="chip" data-name="app.volume.source">pump</span></h2><button id="vReset" data-name="app.volume.reset">Reset</button></div>
+<div class="vg"><div><small>Total pumped</small><b id="vTot" data-name="app.volume.total">0.00 mL</b></div><div><small>Net (CW − CCW)</small><b id="vNet" data-name="app.volume.net">0.00 mL</b></div><div><small>This loop</small><b id="vCur" data-name="app.volume.loop">0.00 mL</b></div></div>
+<div id="vLoops" data-name="app.volume.loops"></div>
+<p class="hint" id="vHint" style="margin:6px 0 0"></p>
+<details id="calBox" data-name="app.volume.calibration"><summary>Tubing and calibration</summary>
+<div class="cf" style="margin-top:8px"><label>Tubing <input id="cTube" data-name="app.volume.tube" type="text" maxlength="30" placeholder="e.g. silicone" style="width:120px"></label><label>Inner Ø <input id="cId" data-name="app.volume.tubeId" type="number" min="0.1" max="10" step="0.05"> mm</label><label title="Only used for the rough estimate before you calibrate">Roller path Ø <input id="cPath" data-name="app.volume.rollerPath" type="number" min="10" max="100" step="1"> mm</label></div>
+<table class="ct" data-name="app.volume.table"><thead><tr><th>rpm</th><th>mL</th><th>min</th><th>mL/min</th><th></th></tr></thead><tbody id="calRows"></tbody></table>
+<button id="calAdd" data-name="app.volume.addPoint">+ Add point</button>
+<p class="hint" id="calFit" style="text-align:left"></p>
+<p class="hint" style="text-align:left">Calibrate: run the pump at a fixed rpm into a measuring cylinder (or onto a balance, 1 g ≈ 1 mL) for a known time, then enter rpm, mL collected and minutes. Use 3 or more different speeds, with the same tubing and back-pressure as in your experiment. Re-check every few days because the tubing wears.</p></details></section>
 
 <div id="viewPanel" class="view" data-name="panel.view">
 <section class="card" data-name="panel.speed"><h2>Speed</h2>
@@ -96,7 +136,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 <div class="ends"><span>0.1</span><span>100</span></div></section>
 
 <section class="card" data-name="panel.direction"><h2>Direction</h2>
-<div class="seg"><button id="cw" data-name="panel.direction.cw">↻ Clockwise</button><button id="ccw" data-name="panel.direction.ccw">↺ Counter-clockwise</button></div></section>
+<div class="seg"><button id="cw" data-name="panel.direction.cw">↻ Clockwise</button><button id="ccw" data-name="panel.direction.ccw">↺ Counter-clockwise</button></div>
+<div class="row" style="justify-content:center;margin-top:14px;flex-wrap:wrap" data-name="panel.accel"><div class="tin">Acceleration <input id="accP" data-name="panel.accel.value" type="number" min="0" max="999.9" step="0.1" value="0" aria-label="Acceleration on direction reversal in rpm per second"> rpm/s</div></div>
+<p class="hint">Used when you press Start (the pump rises smoothly to the set speed) and when you reverse direction while running (slows down, flips, speeds up). 0 = instant. Stop is always immediate. For timed curves use a Ramp box in the Step Sequencer.</p></section>
 
 <section class="card" data-name="panel.run"><h2>Run</h2>
 <button id="go" data-name="panel.run.startStop">Start</button><p id="status" data-name="panel.run.status">Stopped</p>
@@ -111,27 +153,38 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 
 <div id="viewSeq" class="view" data-name="seq.view" hidden>
 <section class="card" data-name="seq.toolbar"><h2>Step Sequencer</h2>
-<div id="tools"><button data-add="act" data-name="seq.btn.addActive">+ Active</button><button data-add="pause" data-name="seq.btn.addPause">+ Pause</button><button data-add="cnt" data-name="seq.btn.addCounter">+ Counter</button></div>
-<p class="hint" style="text-align:left">Drag a box by its title. Drag from the dot on a box's right edge onto another box to connect. Drag the round handle in the middle of an arrow to bend it (use this for loops). ✕ deletes.</p></section>
+<div class="seg" data-name="seq.editorMode" style="margin-bottom:12px"><button id="eWf" class="on" data-name="seq.btn.modeWorkflow">Workflow</button><button id="eGp" data-name="seq.btn.modeGroup">Group step</button></div>
+<div id="tools"><button data-add="act" data-name="seq.btn.addActive">+ Active</button><button data-add="ramp" data-name="seq.btn.addRamp">+ Ramp</button><button data-add="pause" data-name="seq.btn.addPause">+ Pause</button><button data-add="cnt" data-name="seq.btn.addCounter">+ Counter</button></div>
+<p id="grpHint" class="hint" style="text-align:left" hidden data-name="seq.groupHint">Group step: connect saved workflows together. Add them from the library below with "+ Add", then connect the boxes in order.</p>
+<p class="hint" style="text-align:left">Drag a box by its title (double-click or ✎ renames it). Drag from the dot on a box's right edge onto another box to connect. Drag the round handle on an arrow to move its bend (use this for loops). ✕ deletes.</p></section>
 <div id="canvas" data-name="seq.canvas"><div id="stage" data-name="seq.stage">
 <div id="boxes"></div>
 <svg id="svg" data-name="seq.arrows"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs></svg>
-</div></div>
+</div><div id="zbar" data-name="seq.zoom"><button id="zOut" data-name="seq.btn.zoomOut" aria-label="Zoom out">−</button><span id="zPct" data-name="seq.zoom.value">100%</span><button id="zIn" data-name="seq.btn.zoomIn" aria-label="Zoom in">+</button><button id="zHome" data-name="seq.btn.home" aria-label="Back to the Start box">🏠</button></div></div>
+<section class="card" data-name="seq.library"><h2>Workflow library</h2>
+<div class="row" style="flex-wrap:wrap"><input id="wfName" data-name="seq.wf.name" maxlength="30" aria-label="Workflow name"><button id="wfSave" data-name="seq.btn.wfSave">💾 Save to library</button><button id="wfNew" data-name="seq.btn.wfNew">+ New</button></div>
+<div id="libList" data-name="seq.library.list"></div></section>
 <section class="card" data-name="seq.runbar">
 <div class="seg"><button id="mTest" data-name="seq.btn.testRun">🧪 Test run</button><button id="mRun" data-name="seq.btn.run">⚡ Run</button></div>
 <p class="hint" id="modeHint" data-name="seq.modeHint"></p>
-<div class="row" style="margin-top:12px"><button id="sGo" data-name="seq.btn.startStop">Start</button><button id="sReset" data-name="seq.btn.reset">Reset</button>
+<div class="row" style="flex-wrap:wrap;justify-content:center;margin-top:10px" data-name="seq.repeat"><div class="tin">Repeat <input id="rCyc" data-name="seq.run.repeat" type="number" min="0" max="255" value="1" aria-label="Repeat count"> times</div><div class="tin">Time limit <input id="rLim" data-name="seq.run.limit" type="number" min="0" max="14400" value="0" aria-label="Time limit in minutes"> min</div></div>
+<p class="hint">Repeat 0 = no limit. Time limit 0 = none. It stops at whichever comes first.</p>
+<div class="row" style="margin-top:12px"><button id="sGo" data-name="seq.btn.startStop">Start</button><button id="sLoop" type="button" data-name="seq.btn.loop" title="Repeat the workflow without limit (Repeat 0) until you press Stop" aria-pressed="false">∞ Loop</button><button id="sReset" data-name="seq.btn.reset">Reset</button>
 <select id="sSpd" data-name="seq.sel.speed" aria-label="Simulation speed"><option value="1">×1</option><option value="5">×5</option><option value="20">×20</option><option value="60">×60</option></select></div>
 <p id="seqStatus" data-name="seq.status">Ready</p><p id="seqPump" data-name="seq.pumpStatus"></p></section>
+<section class="card" data-name="seq.standalone"><h2>Standalone (stored in the ESP32)</h2>
+<p class="hint" style="text-align:left;margin:0 0 12px">Save the workflow into the ESP32's memory. It survives power-off. Press Start saved to run it with the Repeat and Time limit above; you can then close this page. Reconnect any time to watch it or Stop it.</p>
+<div class="row" style="flex-wrap:wrap"><button id="sSave" data-name="seq.btn.saveEsp">💾 Save to ESP32</button><button id="sStartSaved" data-name="seq.btn.startSaved">▶ Start saved</button><button id="sForget" data-name="seq.btn.forgetSaved">Forget saved</button></div>
+<p id="savedInfo" data-name="seq.savedInfo" style="text-align:center;color:var(--mute);margin:10px 0 0"></p></section>
 </div>
 <p style="text-align:center"><button id="btnNames" data-name="app.btn.showNames" style="min-height:32px;padding:4px 10px;font-size:13px">Show / hide element names</button></p>
-</main><div id="nameLayer"></div>
+</main><div id="dlg" hidden data-name="app.confirm"><div class="dbox"><p id="dlgMsg" data-name="app.confirm.message"></p><input id="dlgIn" hidden maxlength="22" data-name="app.confirm.input"><div class="seg"><button id="dlgNo" data-name="app.confirm.no">No</button><button id="dlgYes" data-name="app.confirm.yes">Yes</button></div></div></div><div id="nameLayer"></div>
 <script>
 /* ============ BLE + PUMP PANEL ============ */
-const SVC='b7a10001-5a1e-4c2e-9a3b-0b100e2f0001',CMD='b7a10001-5a1e-4c2e-9a3b-0b100e2f0002',ST='b7a10001-5a1e-4c2e-9a3b-0b100e2f0003';
+const SVC='b7a10001-5a1e-4c2e-9a3b-0b100e2f0001',CMD='b7a10001-5a1e-4c2e-9a3b-0b100e2f0002',ST='b7a10001-5a1e-4c2e-9a3b-0b100e2f0003',VOLU='b7a10001-5a1e-4c2e-9a3b-0b100e2f0004';
 const $=id=>document.getElementById(id);
-const S={rpm:10,cw:true,run:false,left:0,total:0,link:false,seq:{state:0,cur:255,left:0,total:0}};
-let dev=null,cmdC=null,online=false,drag=false,q=Promise.resolve(),rpmBusy=false,rpmNext=null;
+const S={aRpm:10,aCw:true,ramp:false,rpm:10,cw:true,run:false,left:0,total:0,link:false,seq:{state:0,cur:255,left:0,total:0}};
+let dev=null,cmdC=null,online=false,connecting=false,drag=false,q=Promise.resolve(),rpmBusy=false,rpmNext=null;
 const enc=new TextEncoder();
 function tx(t){q=q.then(()=>cmdC.writeValue(enc.encode(t))).catch(()=>{});return q}
 function sendRpm(){
@@ -143,11 +196,11 @@ function sendRpm(){
 }
 function onStatus(e){
   const d=e.target.value,f=d.getUint8(2);
-  if(!drag)S.rpm=d.getUint16(0)/10;
-  S.run=!!(f&1);S.cw=!!(f&2);S.link=!!(f&4);
+  S.aRpm=d.getUint16(0)/10;S.run=!!(f&1);S.cw=!!(f&2);S.link=!!(f&4);S.aCw=(f&32)?!!(f&8):S.cw;S.ramp=!!(f&16);
+  if(!drag&&!S.ramp)S.rpm=S.aRpm;
   S.left=d.getUint32(4);S.total=d.getUint32(8);
   if(d.byteLength>=18){
-    S.seq={state:d.getUint8(12),cur:d.getUint8(13),left:d.getUint16(14),total:d.getUint16(16)};
+    const n20=d.byteLength>=20;S.seq={state:d.getUint8(12),cur:d.getUint8(13),left:d.getUint16(14),total:d.getUint16(16),cycle:n20?d.getUint8(3):0,cycMax:n20?d.getUint8(18):1,saved:n20&&!!(d.getUint8(19)&1)};
     if((S.seq.state===1||S.seq.state===2)&&SQ.mode!=='run'&&SQ.state===0)SQ.mode='run';
     seqFromStatus();
   }
@@ -155,11 +208,13 @@ function onStatus(e){
 }
 function onLost(){
   const was=online;online=false;cmdC=null;
+  S.seq={state:0,cur:255,left:0,total:0};if(SQ.mode==='run')mark(null);
   if(was)$('note').textContent='Connection lost. The ESP32 stops a run without a timer; a timed run or a running sequence finishes by itself.';
   render();
 }
 async function connect(){
   if(dev&&dev.gatt.connected){dev.gatt.disconnect();return}
+  connecting=true;render();
   try{
     dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
     dev.addEventListener('gattserverdisconnected',onLost);
@@ -169,10 +224,11 @@ async function connect(){
     const st=await svc.getCharacteristic(ST);
     st.addEventListener('characteristicvaluechanged',onStatus);
     await st.startNotifications();
-    online=true;$('note').textContent='';
+    try{const vc=await svc.getCharacteristic(VOLU);vc.addEventListener('characteristicvaluechanged',onVol);await vc.startNotifications();DV.init=false;DV.has=true}catch(x){DV.has=false}
+    connecting=false;online=true;$('note').textContent='';tx('J '+Math.round(PACC*10));sendCal();
     onStatus({target:{value:await st.readValue()}});
   }catch(e){
-    online=false;
+    connecting=false;online=false;
     if(e.name!=='NotFoundError')$('note').textContent='Could not connect: '+e.message;
     render();
   }
@@ -190,13 +246,14 @@ function render(){
   $('tinfo').hidden=!timing;$('tbtn').disabled=timing||!online;
   $('left').textContent=mmss(S.left);
   $('fill').style.width=S.total?((S.total-S.left)/S.total*100)+'%':'0';
-  for(const id of['rpmv','rpm','minus','plus','cw','ccw','go','tm','ts'])$(id).disabled=!online;
-  const c=$('conn');c.textContent=online?'Disconnect':'Connect';c.classList.toggle('off',online);
+  for(const id of['rpmv','rpm','minus','plus','cw','ccw','go','tm','ts','accP'])$(id).disabled=!online;
+  const c=$('conn');c.textContent=online?'Disconnect':'Connect';c.classList.toggle('off',online);c.disabled=connecting||!navigator.bluetooth;
   const l=$('link');
-  if(!online){l.textContent='Not connected';l.className='chip bad'}
+  if(connecting){l.textContent='Connecting…';l.className='chip'}
+  else if(!online){l.textContent='Not connected';l.className='chip bad'}
   else if(!S.link){l.textContent='Pump not answering';l.className='chip bad'}
   else{l.textContent='Pump connected';l.className='chip ok'}
-  seqUI();
+  dotUI();seqUI();
 }
 const rpm=$('rpm');
 rpm.addEventListener('input',()=>{drag=true;S.rpm=rpm.value/10;render();sendRpm()});
@@ -229,38 +286,55 @@ if(!navigator.bluetooth){
 /* ============ MENU ============ */
 function tab(seq){
   $('viewPanel').hidden=seq;$('viewSeq').hidden=!seq;
-  $('tabPanel').classList.toggle('on',!seq);$('tabSeq').classList.toggle('on',seq);
+  TABSEQ=seq;$('tabPanel').classList.toggle('on',!seq);$('tabSeq').classList.toggle('on',seq);
   document.querySelector('main').classList.toggle('wide',seq);
   if(seq)redrawEdges();
+  drawGraph();
 }
 $('tabPanel').onclick=()=>tab(false);$('tabSeq').onclick=()=>tab(true);
 
 /* ============ STEP SEQUENCER ============ */
-const NS='http://www.w3.org/2000/svg',BW=176,SW=1100,SH=560,KEY='bt100seq_v01';
-const TYPES={start:{c:'#1c9a52',t:'▶ START'},act:{c:'#0b7a8c',t:'ACTIVE'},pause:{c:'#c98a12',t:'PAUSE'},cnt:{c:'#7a4fc7',t:'COUNTER'}};
+const NS='http://www.w3.org/2000/svg',BW=176,SW=2400,SH=1400,KEY='bt100seq_v02',LKEY='bt100lib_v02';
+const TYPES={start:{c:'#1c9a52',t:'▶ START'},act:{c:'#0b7a8c',t:'ACTIVE'},pause:{c:'#c98a12',t:'PAUSE'},wf:{c:'#c2255c',t:'WORKFLOW'},cnt:{c:'#7a4fc7',t:'COUNTER'},ramp:{c:'#d9622b',t:'RAMP'}};
 const RULE={rpm:[0.1,100,10],dur:[1,65535,1],ini:[-999,999,1],step:[-999,999,1],fin:[-999,999,1],cw:[0,1,1]};
 const demo=()=>({next:10,nodes:[{id:1,t:'start',x:20,y:70},{id:2,t:'act',x:150,y:40,rpm:20,cw:1,dur:10},{id:3,t:'pause',x:370,y:40,dur:5},{id:4,t:'cnt',x:580,y:40,ini:0,step:1,fin:3}],
  edges:[{id:5,from:1,port:1,to:2,dx:0,dy:0},{id:6,from:2,port:1,to:3,dx:0,dy:0},{id:7,from:3,port:1,to:4,dx:0,dy:0},{id:8,from:4,port:1,to:2,dx:0,dy:190}]});
-function load(){try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.nodes&&g.edges&&g.nodes.some(n=>n.t==='start'))return g}catch(e){}return null}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
-let G=load()||demo();
-const stage=$('stage'),boxes=$('boxes'),svg=$('svg');
+const okG=g=>g&&g.nodes&&g.edges&&g.nodes.some(n=>n.t==='start');
+const blank=()=>({next:10,nodes:[{id:1,t:'start',x:20,y:70}],edges:[],run:{cyc:1,lim:0}});
+function loadAll(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&okG(s.W))return s}catch(e){}
+  try{const g=JSON.parse(localStorage.getItem('bt100seq_v01'));if(okG(g))return{W:g}}catch(e){}
+  return{};
+}
+const fixNext=g=>{g.run=g.run||{cyc:1,lim:0};g.nodes.forEach(n=>{if(n.t==='ramp'){if(n.rpm<0){n.cw=0;n.rpm=-n.rpm}if(n.cw==null)n.cw=1}});g.next=Math.max(+g.next||0,...g.nodes.map(n=>+n.id||0),...g.edges.map(e=>+e.id||0))+1;return g};
+const SAVED=loadAll();
+let W=fixNext(SAVED.W||demo()),GP=fixNext(okG(SAVED.GP)?SAVED.GP:blank()),G=W,ED='wf',LIB=[];
+try{LIB=(JSON.parse(localStorage.getItem(LKEY))||[]).filter(e=>e&&e.id&&e.name&&okG(e.data))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({W,GP}))}catch(e){}}
+function saveLib(){try{localStorage.setItem(LKEY,JSON.stringify(LIB))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stage=$('stage'),boxes=$('boxes'),svg=$('svg'),canvas=$('canvas'),V={x:0,y:0,z:1};
 const nodeOf=id=>G.nodes.find(n=>n.id==id),boxEl=id=>boxes.querySelector(`.box[data-id="${id}"]`);
 const SQ={mode:'test',state:0,cur:-1,next:-1,cnt:[],prog:null,timer:0,left:0,len:0,t0:0,spd:1,sim:{rpm:0,cw:true,run:false}};
 
-const field=(n,f,l,step)=>`<label>${l}<input data-f="${f}" data-name="seq.box${n.id}.${f}" type="number" min="${RULE[f][0]}" max="${RULE[f][1]}" step="${step||1}" value="${n[f]}"></label>`;
+const field=(n,f,l,step)=>`<label>${l}<input data-f="${f}" data-name="seq.box${n.id}.${f}" type="number" min="${RULE[f][0]}" max="${RULE[f][1]}" step="${step||1}" value="${esc(n[f])}"></label>`;
+const dirRow=n=>`<div class="dirrow"><span style="color:var(--mute)">direction</span><div class="dirs"><button type="button" class="dirb${n.cw?' on':''}" data-dir="1" data-name="seq.box${n.id}.cwBtn" aria-pressed="${n.cw?'true':'false'}">↻ CW</button><button type="button" class="dirb${n.cw?'':' on'}" data-dir="0" data-name="seq.box${n.id}.ccwBtn" aria-pressed="${n.cw?'false':'true'}">↺ CCW</button></div></div>`;
+const rampT=n=>{const m=Math.abs(+n.rpm||0);return(n.cw===0||n.cw===false||n.rpm<0)?-m:m};
 const outRow=(id,p,l)=>`<div class="out"><span>${l}</span><i class="port o" data-port="${p}" data-name="seq.box${id}.out${p}"></i></div>`;
+const defTitle=n=>n.t==='start'?TYPES.start.t:n.t==='wf'?((LIB.find(e=>e.id==n.ref)||{}).name||'(choose workflow)'):TYPES[n.t].t+' #'+n.id;
 function boxHTML(n){
   const id=n.id;let b='';
   if(n.t==='start')b=outRow(id,1,'first step');
-  if(n.t==='act')b=field(n,'rpm','rpm',0.1)+`<label>direction<select data-f="cw" data-name="seq.box${id}.cw"><option value="1"${n.cw?' selected':''}>↻ CW</option><option value="0"${n.cw?'':' selected'}>↺ CCW</option></select></label>`+field(n,'dur','seconds')+outRow(id,1,'next');
+  if(n.t==='act')b=field(n,'rpm','rpm',0.1)+dirRow(n)+field(n,'dur','seconds')+outRow(id,1,'next');
+  if(n.t==='ramp')b=`<label title="0 = ramp down and stop">target rpm<input data-f="rpm" data-name="seq.box${id}.rpm" type="number" min="0" max="100" step="0.1" value="${esc(Math.abs(n.rpm))}"></label>`+dirRow(n)+field(n,'dur','seconds')+`<label>shape<select data-f="shape" data-name="seq.box${id}.shape"><option value="lin"${n.shape==='exp'?'':' selected'}>Linear</option><option value="exp"${n.shape==='exp'?' selected':''}>Exponential</option></select></label>`+outRow(id,1,'next');
   if(n.t==='pause')b=field(n,'dur','seconds')+outRow(id,1,'next');
   if(n.t==='cnt')b=field(n,'ini','initial')+field(n,'step','step ±')+field(n,'fin','final')+'<div class="cv" data-name="seq.box'+id+'.count">count –</div>'+outRow(id,1,'① not final')+outRow(id,2,'② final reached');
-  const x=n.t==='start'?'':`<button class="x" data-name="seq.box${id}.delete" aria-label="Delete box">×</button>`;
-  return(n.t==='start'?'':`<i class="port in" data-name="seq.box${id}.in"></i>`)+`<div class="hd" data-name="seq.box${id}.title"><span>${TYPES[n.t].t}${n.t==='start'?'':' #'+id}</span>${x}</div><div class="bd">${b}</div>`+(n.t==='act'||n.t==='pause'?'<div class="prog"><i data-name="seq.box'+id+'.progress"></i></div>':'');
+  if(n.t==='wf')b=`<select data-f="ref" data-name="seq.box${id}.ref" style="width:100%"><option value="0">– choose workflow –</option>${LIB.map(e=>`<option value="${e.id}"${e.id==n.ref?' selected':''}>${esc(e.name)}</option>`).join('')}</select>`+outRow(id,1,'next');
+  const x=n.t==='start'?'':`<button class="ren" data-name="seq.box${id}.rename" aria-label="Rename box">✎</button><button class="x" data-name="seq.box${id}.delete" aria-label="Delete box">×</button>`;
+  return(n.t==='start'?'':`<i class="port in" data-name="seq.box${id}.in"></i>`)+`<div class="hd" data-name="seq.box${id}.title"><span>${esc(n.name||defTitle(n))}</span>${x}</div><div class="bd">${b}</div>`+(n.t==='act'||n.t==='ramp'||n.t==='pause'||n.t==='wf'?'<div class="prog"><i data-name="seq.box'+id+'.progress"></i></div>':'');
 }
 function renderBoxes(){
-  boxes.innerHTML='';
+  svg.querySelectorAll('g.eg').forEach(g=>g.remove());boxes.innerHTML='';
   for(const n of G.nodes){
     const el=document.createElement('div');
     el.className='box';el.dataset.id=n.id;el.dataset.name='seq.box'+n.id;
@@ -269,8 +343,8 @@ function renderBoxes(){
   }
   redrawEdges();
 }
-const pt=ev=>{const s=stage.getBoundingClientRect();return{x:ev.clientX-s.left,y:ev.clientY-s.top}};
-function centre(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:r.left+r.width/2-s.left,y:r.top+r.height/2-s.top}}
+const pt=ev=>{const s=stage.getBoundingClientRect();return{x:(ev.clientX-s.left)/V.z,y:(ev.clientY-s.top)/V.z}};
+function centre(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:(r.left+r.width/2-s.left)/V.z,y:(r.top+r.height/2-s.top)/V.z}}
 function redrawEdges(){
   svg.querySelectorAll('g.eg').forEach(g=>{if(!G.edges.some(e=>e.id==g.dataset.e))g.remove()});
   for(const e of G.edges){
@@ -279,8 +353,8 @@ function redrawEdges(){
     if(!g){g=document.createElementNS(NS,'g');g.setAttribute('class','eg');g.dataset.e=e.id;g.dataset.name='seq.arrow'+e.id;
       g.innerHTML='<path class="edge" marker-end="url(#ah)"/><circle class="hdl" r="8"/><g class="edx"><circle r="9"/><text>×</text></g>';svg.appendChild(g)}
     const a=centre(fb.querySelector(`.port.o[data-port="${e.port}"]`)),b=centre(tb.querySelector('.port.in'));
-    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},m={x:mid.x+e.dx,y:mid.y+e.dy};
-    g.children[0].setAttribute('d',`M${a.x} ${a.y}Q${mid.x+2*e.dx} ${mid.y+2*e.dy} ${b.x} ${b.y}`);
+    const v1=a.x+18,v2=b.x-18,ly=(a.y+b.y)/2+e.dy,m={x:(v1+v2)/2,y:ly};
+    g.children[0].setAttribute('d',`M${a.x} ${a.y}L${v1} ${a.y}L${v1} ${ly}L${v2} ${ly}L${v2} ${b.y}L${b.x} ${b.y}`);
     g.children[1].setAttribute('cx',m.x);g.children[1].setAttribute('cy',m.y);
     g.children[2].setAttribute('transform',`translate(${m.x+18} ${m.y-18})`);
   }
@@ -298,7 +372,7 @@ function connect2(from,port,to){
   redrawEdges();save();
 }
 boxes.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.box');if(!el||e.target.closest('.x'))return;
+  const el=e.target.closest('.box');if(!el||e.target.closest('.x,.ren'))return;
   const n=nodeOf(el.dataset.id),port=e.target.closest('.port.o');
   if(port){
     const tmp=document.createElementNS(NS,'path');tmp.setAttribute('class','tmp');svg.appendChild(tmp);
@@ -309,25 +383,35 @@ boxes.addEventListener('pointerdown',e=>{
     });
   }else if(e.target.closest('.hd')){
     const ox=n.x,oy=n.y;
-    drag2(el,e,(dx,dy)=>{n.x=Math.max(0,Math.min(SW-BW,ox+dx));n.y=Math.max(0,Math.min(SH-60,oy+dy));el.style.left=n.x+'px';el.style.top=n.y+'px';redrawEdges()},save);
+    drag2(el,e,(dx,dy)=>{n.x=Math.max(0,Math.min(SW-BW,ox+dx/V.z));n.y=Math.max(0,Math.min(SH-60,oy+dy/V.z));el.style.left=n.x+'px';el.style.top=n.y+'px';redrawEdges()},save);
   }
 });
+async function renameBox(id){const n=nodeOf(id);if(!n||n.t==='start')return;const v=await askText('Rename box',n.name||defTitle(n));if(v===null)return;n.name=v.trim().slice(0,22);renderBoxes();save()}
 boxes.addEventListener('click',e=>{
-  const x=e.target.closest('.x');if(!x)return;
-  const id=+x.closest('.box').dataset.id;
+  const el=e.target.closest('.box');if(!el)return;const id=+el.dataset.id;
+  if(e.target.closest('.ren'))return renameBox(id);
+  const db=e.target.closest('.dirb');
+  if(db){const n=nodeOf(id);n.cw=+db.dataset.dir;el.querySelectorAll('.dirb').forEach(b=>{const on=+b.dataset.dir===n.cw;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});save();return}
+  if(!e.target.closest('.x'))return;
   G.nodes=G.nodes.filter(n=>n.id!==id);G.edges=G.edges.filter(ed=>ed.from!==id&&ed.to!==id);
   renderBoxes();save();
 });
+boxes.addEventListener('dblclick',e=>{const t=e.target.closest('.hd>span');if(t)renameBox(+t.closest('.box').dataset.id)});
 boxes.addEventListener('change',e=>{
   const f=e.target.dataset.f;if(!f)return;
-  const n=nodeOf(e.target.closest('.box').dataset.id),[lo,hi,k]=RULE[f];
+  const n=nodeOf(e.target.closest('.box').dataset.id);
+  if(f==='ref'){n.ref=+e.target.value;renderBoxes();save();return}
+  if(f==='shape'){n.shape=e.target.value==='exp'?'exp':'lin';save();return}
+  if(n.t==='ramp'&&f==='rpm'){let v=parseFloat(e.target.value);if(isNaN(v))v=Math.abs(n.rpm);if(v<0){n.cw=0;renderBoxes()}v=Math.min(100,Math.round(Math.abs(v)*10)/10);n.rpm=v;if(n.cw==null)n.cw=1;e.target.value=v;save();return}
+  const [lo,hi,k]=RULE[f];
   let v=parseFloat(e.target.value);if(isNaN(v))v=n[f];
+  if(n.t==='act'&&f==='rpm'&&v<0){n.cw=0;v=-v;n.rpm=Math.min(hi,Math.max(lo,Math.round(v*k)/k));renderBoxes();save();return}   // typing a minus sets CCW
   v=Math.min(hi,Math.max(lo,Math.round(v*k)/k));n[f]=v;e.target.value=v;save();
 });
 svg.addEventListener('pointerdown',e=>{
   const h=e.target.closest('.hdl');if(!h)return;
   const ed=G.edges.find(x=>x.id==h.parentNode.dataset.e),dx0=ed.dx,dy0=ed.dy;
-  drag2(h,e,(dx,dy)=>{ed.dx=dx0+dx;ed.dy=dy0+dy;redrawEdges()},save);
+  drag2(h,e,(dx,dy)=>{ed.dy=dy0+dy/V.z;redrawEdges()},save);
 });
 svg.addEventListener('click',e=>{
   const x=e.target.closest('.edx');if(!x)return;
@@ -336,27 +420,50 @@ svg.addEventListener('click',e=>{
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
   if(G.nodes.length>=21){seqMsg('Maximum 20 boxes.');return}
   const t=b.dataset.add,k=G.nodes.length;
-  const base={act:{rpm:10,cw:1,dur:10},pause:{dur:5},cnt:{ini:0,step:1,fin:3}}[t];
-  G.nodes.push({id:G.next++,t,x:30+(k%7)*40,y:290+(k%4)*20,...base});renderBoxes();save();
+  const base={act:{rpm:10,cw:1,dur:10},ramp:{rpm:20,cw:1,dur:10,shape:'lin'},pause:{dur:5},cnt:{ini:0,step:1,fin:3}}[t];
+  G.nodes.push({id:G.next++,t,...spot(k),...base});renderBoxes();save();
 });
 
 /* ---- compile diagram to a flat step list (same list is sent to the ESP32) ---- */
-function compile(){
-  const body=G.nodes.filter(n=>n.t!=='start'),idx=new Map(body.map((n,i)=>[n.id,i]));
-  const out=(id,p)=>{const e=G.edges.find(e=>e.from===id&&e.port===p);return e&&idx.has(e.to)?idx.get(e.to):-1};
-  const st=out(G.nodes.find(n=>n.t==='start').id,1);
-  const P={body,st,n1:body.map(n=>out(n.id,1)),n2:body.map(n=>out(n.id,2))};
+function compile(g){
+  g=g||G;
+  const body=g.nodes.filter(n=>n.t!=='start'),idx=new Map(body.map((n,i)=>[n.id,i]));
+  const out=(id,p)=>{const e=g.edges.find(e=>e.from===id&&e.port===p);return e&&idx.has(e.to)?idx.get(e.to):-1};
+  const st=out(g.nodes.find(n=>n.t==='start').id,1);
+  const R=g.run||{cyc:1,lim:0},P={kind:'wf',cyc:R.cyc,lim:R.lim,body,box:body.map(n=>n.id),st,n1:body.map(n=>out(n.id,1)),n2:body.map(n=>out(n.id,2))};
   if(st<0)P.err='Connect the START box to the first step with an arrow.';
   else if(body.length>20)P.err='Maximum 20 boxes.';
   return P;
 }
+/* Group step: every workflow box is replaced by a copy of its steps; a workflow's open ends lead to the next workflow */
+function compileGroup(){
+  const wfs=GP.nodes.filter(n=>n.t==='wf'),base=new Map(),C=new Map(),body=[],n1=[],n2=[],box=[],label=[];
+  for(const w of wfs){
+    const e=LIB.find(x=>x.id==w.ref),P=e&&e.data?compile(e.data):null;
+    C.set(w.id,P);base.set(w.id,body.length);
+    if(P)P.body.forEach((n,i)=>{body.push(n);box.push(w.id);label.push(w.name||e.name)});
+  }
+  const nxt=id=>{const ed=GP.edges.find(x=>x.from===id&&x.port===1);return ed?ed.to:null};
+  const entry=(id,d)=>{if(id===null||d>40)return -1;const P=C.get(id);return P&&P.st>=0?base.get(id)+P.st:entry(nxt(id),d+1)};
+  for(const w of wfs){
+    const P=C.get(w.id),b=base.get(w.id),ex=entry(nxt(w.id),0);
+    if(P)P.body.forEach((n,i)=>{n1.push(P.n1[i]>=0?b+P.n1[i]:ex);n2.push(P.n2[i]>=0?b+P.n2[i]:ex)});
+  }
+  const s=GP.nodes.find(n=>n.t==='start'),R={kind:'group',cyc:GP.run.cyc,lim:GP.run.lim,body,box,label,n1,n2,st:entry(nxt(s.id),0)};
+  if(R.st<0)R.err='Connect START to a workflow box that has steps.';
+  else if(body.length>60)R.err='The group has more than 60 steps in total.';
+  return R;
+}
+const compileCur=()=>ED==='group'?compileGroup():compile(G);
 function upload(P){
   tx('Q');
   P.body.forEach((n,i)=>{
     if(n.t==='act')tx(`A ${i} ${Math.round(n.rpm*10)} ${n.cw?1:0} ${n.dur} ${P.n1[i]}`);
+    else if(n.t==='ramp')tx(`M ${i} ${Math.round(rampT(n)*10)} ${n.dur} ${P.n1[i]} ${n.shape==='exp'?1:0}`);
     else if(n.t==='pause')tx(`P ${i} ${n.dur} ${P.n1[i]}`);
     else{tx(`K ${i} ${n.ini} ${n.step} ${n.fin}`);tx(`L ${i} ${P.n1[i]} ${P.n2[i]}`)}
   });
+  tx(`C ${P.cyc} ${P.lim*60}`);
 }
 
 /* ---- highlight + progress animation ---- */
@@ -370,7 +477,7 @@ function mark(id){
 function setBar(id,f,ms){const i=boxEl(id)&&boxEl(id).querySelector('.prog i');if(!i)return;i.style.transition=ms?`width ${ms}ms linear`:'none';i.style.width=Math.min(1,f)*100+'%'}
 function animBar(id,f0,ms){setBar(id,f0,0);const i=boxEl(id).querySelector('.prog i');void i.offsetWidth;setBar(id,1,ms)}
 function freezeBar(){const b=boxes.querySelector('.box.cur .prog i');if(b){const w=getComputedStyle(b).width;b.style.transition='none';b.style.width=w}}
-function describe(n,i,len){return`Step ${i+1} of ${len}: `+(n.t==='act'?`Active ${(+n.rpm).toFixed(1)} rpm ${n.cw?'↻ CW':'↺ CCW'}, ${n.dur}s`:`Pause ${n.dur}s`)}
+function describe(n,i,P){return`Step ${i+1} of ${P.body.length}: `+(P.label&&P.label[i]?`[${P.label[i]}] `:'')+(n.t==='act'?`Active ${(+n.rpm).toFixed(1)} rpm ${n.cw?'↻ CW':'↺ CCW'}, ${n.dur}s`:n.t==='ramp'?`Ramp to ${rampT(n)<0?'↺ CCW ':rampT(n)>0?'↻ CW ':''}${Math.abs(n.rpm).toFixed(1)} rpm${+n.rpm===0?' (stop)':''}, ${n.shape==='exp'?'exponential':'linear'}, ${n.dur}s`:`Pause ${n.dur}s`)}
 const seqMsg=t=>{$('seqStatus').textContent=t};
 function clearCounts(){boxes.querySelectorAll('.cv').forEach(c=>c.textContent='count –')}
 
@@ -378,37 +485,44 @@ function clearCounts(){boxes.querySelectorAll('.cv').forEach(c=>c.textContent='c
 function simEnter(i){
   const P=SQ.prog;
   for(let h=0;h<64;h++){
-    if(i<0||i>=P.body.length)return simEnd(3);
+    if(i<0||i>=P.body.length){if(simRestart()){i=P.st;continue}return simEnd(3)}
     const n=P.body[i];SQ.cur=i;
     if(n.t==='cnt'){
       SQ.cnt[i]+=n.step;const hit=n.step>=0?SQ.cnt[i]>=n.fin:SQ.cnt[i]<=n.fin;
-      const b=boxEl(n.id);b.querySelector('.cv').textContent=hit?`count ${SQ.cnt[i]} = final → ②`:`count ${SQ.cnt[i]} → ①`;
-      b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),400);
+      const b=P.kind==='wf'?boxEl(n.id):null;
+      if(b){b.querySelector('.cv').textContent=hit?`count ${SQ.cnt[i]} = final → ②`:`count ${SQ.cnt[i]} → ①`;
+      b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),400)}
       if(hit)SQ.cnt[i]=n.ini;i=hit?P.n2[i]:P.n1[i];continue;
     }
-    if(n.t==='act')Object.assign(SQ.sim,{rpm:n.rpm,cw:!!n.cw,run:true});else SQ.sim.run=false;
+    const m=SQ.sim;m.ramp=null;
+    if(n.t==='act')Object.assign(m,{rpm:n.rpm,cw:!!n.cw,run:true});
+    else if(n.t==='ramp'){const T=rampT(n),was=m.run;if(!was){m.cw=T>=0;m.aCw=m.cw;m.aRpm=0.1}m.ramp={from:was?(m.aCw?m.aRpm:-m.aRpm):(T<0?-0.1:0.1),to:T,shape:n.shape==='exp'?1:0,len:n.dur*1000};m.rpm=Math.max(0.1,Math.abs(T));m.run=true}
+    else m.run=false;
     SQ.next=P.n1[i];SQ.len=SQ.left=n.dur*1000;return simArm();
   }
   simEnd(3);
 }
 function simArm(){
-  const n=SQ.prog.body[SQ.cur];SQ.t0=performance.now();mark(n.id);
-  animBar(n.id,(SQ.len-SQ.left)/SQ.len,SQ.left/SQ.spd);
+  const n=SQ.prog.body[SQ.cur];SQ.t0=performance.now();const bid=SQ.prog.box[SQ.cur];mark(bid);
+  animBar(bid,(SQ.len-SQ.left)/SQ.len,SQ.left/SQ.spd);
   SQ.timer=setTimeout(()=>simEnter(SQ.next),SQ.left/SQ.spd);
-  seqMsg(describe(n,SQ.cur,SQ.prog.body.length));seqUI();
+  seqMsg(describe(n,SQ.cur,SQ.prog)+cycTxt(SQ.cyc,SQ.prog.cyc));seqUI();
 }
-function simEnd(st){clearTimeout(SQ.timer);SQ.state=st;SQ.sim.run=false;SQ.cur=-1;mark(null);seqMsg(st===3?'Finished':'Ready');seqUI()}
-function simPause(){clearTimeout(SQ.timer);SQ.left-=(performance.now()-SQ.t0)*SQ.spd;SQ.state=2;SQ.sim.run=false;freezeBar();seqMsg('Paused');seqUI()}
-function simResume(){const n=SQ.prog.body[SQ.cur];if(n.t==='act')SQ.sim.run=true;SQ.state=1;simArm()}
+const cycTxt=(c,m)=>!c||m===1?'':` · cycle ${c}${m?'/'+m:''}`;
+function simRestart(){const P=SQ.prog;if(P.cyc&&SQ.cyc>=P.cyc)return false;simLoopDone();SQ.cyc++;SQ.cnt=P.body.map(n=>n.t==='cnt'?n.ini:0);return true}
+function limArm(){clearTimeout(SQ.limTimer);if(SQ.limLeft>0){SQ.limT0=performance.now();SQ.limTimer=setTimeout(()=>{simEnd(3);seqMsg('Time limit reached')},SQ.limLeft/SQ.spd)}}
+function simEnd(st){if(st===3)simLoopDone();clearTimeout(SQ.timer);clearTimeout(SQ.limTimer);SQ.state=st;SQ.sim.run=false;SQ.sim.ramp=null;SQ.cur=-1;mark(null);seqMsg(st===3?'Finished':'Ready');seqUI()}
+function simPause(){clearTimeout(SQ.timer);if(SQ.limLeft>0){clearTimeout(SQ.limTimer);SQ.limLeft-=(performance.now()-SQ.limT0)*SQ.spd}SQ.left-=(performance.now()-SQ.t0)*SQ.spd;SQ.state=2;SQ.sim.run=false;freezeBar();seqMsg('Paused');seqUI()}
+function simResume(){const n=SQ.prog.body[SQ.cur];if(n.t==='act'||n.t==='ramp')SQ.sim.run=true;SQ.state=1;limArm();simArm()}
 
 /* ---- status coming from the ESP32 (Run mode) ---- */
 function seqFromStatus(){
   if(SQ.mode!=='run')return;
-  const q=S.seq,P=SQ.prog||compile();
+  const q=S.seq,P=SQ.prog||compileCur();
   if(q.state===1||q.state===2){
     const n=P.body[q.cur];
-    if(n){mark(n.id);setBar(n.id,q.total?(q.total-q.left)/q.total:0,q.state===1?1000:0);
-      seqMsg(describe(n,q.cur,P.body.length)+(q.state===2?' (paused)':`, ${mmss(q.left)} left`))}
+    if(n){const bid=P.box[q.cur];mark(bid);setBar(bid,q.total?(q.total-q.left)/q.total:0,q.state===1?1000:0);
+      seqMsg(describe(n,q.cur,P)+(q.state===2?' (paused)':`, ${mmss(q.left)} left`)+cycTxt(q.cycle,q.cycMax)+(S.left>0?`, limit left ${mmss(S.left)}`:''))}
   }else{mark(null);seqMsg(q.state===3?'Finished':'Ready')}
 }
 
@@ -419,10 +533,13 @@ function seqUI(){
   const run=SQ.mode==='run',st=run?S.seq.state:SQ.state,busy=st===1||st===2;
   $('mTest').classList.toggle('on',!run);$('mRun').classList.toggle('on',run);
   $('mTest').disabled=$('mRun').disabled=busy;
-  $('sSpd').disabled=busy;$('sSpd').hidden=run;
+  $('sSpd').disabled=busy;$('sSpd').hidden=run;$('eWf').disabled=$('eGp').disabled=busy;
   const go=$('sGo');go.textContent=st===1?'Stop':st===2?'Resume':'Start';go.classList.toggle('running',st===1);
   go.disabled=$('sReset').disabled=run&&!online;
   $('modeHint').textContent=run?'Run: the pump really turns. The ESP32 runs the sequence by itself once started.':'Test run: simulation only, the pump does not move.';
+  const sb=S.seq.state===1||S.seq.state===2;
+  $('sSave').disabled=!online||sb;$('sStartSaved').disabled=!online||sb||!S.seq.saved;$('sForget').disabled=!online||!S.seq.saved;
+  $('savedInfo').textContent=online?(S.seq.saved?'Saved in the ESP32: yes':'Saved in the ESP32: nothing yet'):'Connect to see what is saved in the ESP32.';
   const P=run?{run:S.run,rpm:S.rpm,cw:S.cw}:SQ.sim;
   $('seqPump').textContent=(run?'Pump: ':'Simulated pump: ')+(P.run?`running ${(+P.rpm).toFixed(1)} rpm ${P.cw?'↻':'↺'}`:'stopped');
 }
@@ -430,11 +547,21 @@ $('sGo').onclick=()=>{
   const run=SQ.mode==='run',st=run?S.seq.state:SQ.state;
   if(st===1){run?tx('H'):simPause();return}
   if(st===2){run?tx('U'):simResume();return}
-  const P=compile();if(P.err){seqMsg(P.err);return}
+  const P=compileCur();if(P.err){seqMsg(P.err);return}
   SQ.prog=P;clearCounts();
   if(run){upload(P);tx('G '+P.st);seqMsg('Starting…')}
-  else{SQ.cnt=P.body.map(n=>n.t==='cnt'?n.ini:0);SQ.spd=+$('sSpd').value;SQ.state=1;simEnter(P.st)}
+  else{simVolReset();SQ.cnt=P.body.map(n=>n.t==='cnt'?n.ini:0);SQ.spd=+$('sSpd').value;SQ.state=1;SQ.cyc=1;SQ.limLeft=(P.lim||0)*60000;limArm();simEnter(P.st)}
 };
+function loopUI(){const on=G.run.cyc===0;$('sLoop').classList.toggle('on',on);$('sLoop').setAttribute('aria-pressed',on)}
+$('rCyc').onchange=e=>{const v=parseFloat(e.target.value);G.run.cyc=isNaN(v)?G.run.cyc:Math.min(255,Math.max(0,Math.round(v)));e.target.value=G.run.cyc;if(G.run.cyc>0)G.run.back=G.run.cyc;save();loopUI()};
+$('sLoop').onclick=()=>{
+  if(G.run.cyc===0){G.run.cyc=G.run.back>0?G.run.back:1}      // loop off: back to the previous repeat count
+  else{G.run.back=G.run.cyc;G.run.cyc=0}                       // loop on: Repeat 0 = no limit
+  $('rCyc').value=G.run.cyc;save();loopUI()};
+$('rLim').onchange=e=>{const v=parseFloat(e.target.value);G.run.lim=isNaN(v)?G.run.lim:Math.min(14400,Math.max(0,Math.round(v)));e.target.value=G.run.lim;save()};
+$('sSave').onclick=()=>{const P=compileCur();if(P.err){seqMsg(P.err);return}SQ.prog=P;upload(P);tx('W '+P.st);seqMsg(`Saved ${P.body.length} steps to the ESP32.`)};
+$('sStartSaved').onclick=()=>{clearCounts();tx('Z');seqMsg('Starting the saved workflow…')};
+$('sForget').onclick=async()=>{if(await ask('Erase the saved workflow from the ESP32?'))tx('E')};
 $('sReset').onclick=()=>{
   clearCounts();
   if(SQ.mode==='run'){tx('X');mark(null);seqMsg('Ready')}else simEnd(0);
@@ -449,5 +576,195 @@ $('btnNames').onclick=()=>{
     s.style.cssText=`left:${r.left+scrollX}px;top:${r.top+scrollY}px`;L.appendChild(s);
   });
 };
-renderBoxes();render();
+/* ---- editor mode (Workflow / Group step) and workflow library ---- */
+const isBusy=()=>{const st=SQ.mode==='run'?S.seq.state:SQ.state;return st===1||st===2};
+function renderLib(){
+  const g=ED==='group';
+  $('libList').innerHTML=LIB.length?LIB.map(e=>`<div class="lrow" data-name="seq.lib.row${e.id}"><span>${esc(e.name)} <small>(${e.data.nodes.length-1} boxes)</small></span><button data-lib="${g?'add':'load'}" data-id="${e.id}" data-name="seq.lib.${g?'add':'load'}${e.id}">${g?'+ Add':'Load'}</button><button data-lib="del" data-id="${e.id}" data-name="seq.lib.delete${e.id}" aria-label="Delete from library">✕</button></div>`).join(''):'<p class="hint">Library is empty. Build a workflow, name it, then press Save to library.</p>';
+}
+function edUI(){
+  const g=ED==='group';
+  $('eWf').classList.toggle('on',!g);$('eGp').classList.toggle('on',g);
+  $('tools').hidden=g;$('grpHint').hidden=!g;$('wfSave').hidden=g;$('wfNew').hidden=g;
+  $('wfName').value=G.name||'';$('rCyc').value=G.run.cyc;loopUI();$('rLim').value=G.run.lim;$('wfName').placeholder=g?'Group name':'Workflow name';
+  renderLib();
+}
+function setEd(m){if(isBusy())return;ED=m;G=m==='group'?GP:W;mark(null);home();renderBoxes();edUI();save()}
+$('eWf').onclick=()=>setEd('wf');$('eGp').onclick=()=>setEd('group');
+$('wfName').addEventListener('input',e=>{G.name=e.target.value.slice(0,30);save()});
+$('wfSave').onclick=()=>{
+  const name=(W.name||'').trim()||'Workflow '+(LIB.length+1);W.name=name;$('wfName').value=name;
+  const data=JSON.parse(JSON.stringify({next:W.next,nodes:W.nodes,edges:W.edges,run:W.run}));
+  let e=LIB.find(x=>x.id===W.wfId);
+  if(e){e.name=name;e.data=data}else{e={id:Date.now(),name,data};LIB.push(e);W.wfId=e.id}
+  saveLib();save();renderLib();seqMsg('Saved "'+name+'" to the library.');
+};
+$('wfNew').onclick=()=>{if(isBusy())return;W=blank();W.name='';G=W;home();renderBoxes();edUI();save()};
+function dlg(o){return new Promise(res=>{
+  const d=$('dlg'),i=$('dlgIn'),y=$('dlgYes'),n=$('dlgNo'),t=o.val!==undefined;
+  $('dlgMsg').textContent=o.msg;i.hidden=!t;i.value=t?o.val:'';
+  y.textContent=o.yes;n.textContent=o.no;y.classList.toggle('danger',!!o.danger);
+  d.hidden=false;if(t){i.focus();i.select()}else n.focus();
+  const done=v=>{d.hidden=true;d.onclick=y.onclick=n.onclick=i.onkeydown=null;res(v)};
+  y.onclick=()=>done(t?i.value:true);n.onclick=()=>done(t?null:false);
+  d.onclick=e=>{if(e.target===d)n.click()};
+  i.onkeydown=e=>{if(e.key==='Enter')y.click();else if(e.key==='Escape')n.click()};
+})}
+const ask=m=>dlg({msg:m,yes:'Yes',no:'No',danger:true});
+const askText=(m,v)=>dlg({msg:m,val:v,yes:'OK',no:'Cancel'});
+/* ---- canvas view: drag to pan, Ctrl+wheel to zoom, home button ---- */
+function applyV(){stage.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`;$('zPct').textContent=Math.round(V.z*100)+'%'}
+function home(){const s=G.nodes.find(n=>n.t==='start');V.z=1;V.x=30-s.x;V.y=30-s.y;applyV()}
+function zoomAt(cx,cy,f){const r=canvas.getBoundingClientRect(),px=cx-r.left,py=cy-r.top,z=Math.min(2.5,Math.max(0.3,V.z*f)),k=z/V.z;V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.z=z;applyV()}
+const spot=k=>({x:Math.max(0,Math.round((40-V.x)/V.z+(k%7)*30)),y:Math.max(0,Math.round((40-V.y)/V.z+(k%4)*24))});
+canvas.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.1:1/1.1)},{passive:false});
+canvas.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.box,.hdl,.edx,#zbar'))return;
+  const x0=V.x,y0=V.y;canvas.classList.add('pan');
+  drag2(canvas,e,(dx,dy)=>{V.x=x0+dx;V.y=y0+dy;applyV()},()=>canvas.classList.remove('pan'));
+});
+const zc=f=>{const r=canvas.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)};
+$('zIn').onclick=()=>zc(1.2);$('zOut').onclick=()=>zc(1/1.2);$('zHome').onclick=home;
+$('libList').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const e=LIB.find(x=>x.id==b.dataset.id);if(!e)return;
+  if(b.dataset.lib==='load'){
+    if(isBusy()){seqMsg('Press Reset first, then load.');return}
+    W=fixNext(JSON.parse(JSON.stringify(e.data)));W.name=e.name;W.wfId=e.id;G=W;home();renderBoxes();edUI();save();seqMsg('Loaded "'+e.name+'".');
+  }else if(b.dataset.lib==='add'){const k=GP.nodes.length;GP.nodes.push({id:GP.next++,t:'wf',ref:e.id,...spot(k)});renderBoxes();save()}
+  else if(b.dataset.lib==='del'){
+    if(!await ask('Are you sure you want to delete "'+e.name+'" from the library?'))return;
+    LIB=LIB.filter(x=>x.id!==e.id);if(W.wfId===e.id)W.wfId=null;saveLib();renderLib();if(ED==='group')renderBoxes();
+  }
+});
+/* ---- status dot (top left) ---- */
+function dotUI(){
+  let k,t;
+  if(connecting){k='spin';t='Trying to connect'}
+  else if(!online){k='red';t='Not connected'}
+  else if(S.seq.state===2){k='yellow blink';t='Paused'}
+  else if(S.run||S.seq.state===1){k='green blink';t='Running'}
+  else{k='green';t='Connected'}
+  const d=$('dot');d.className='dot '+k;d.title=t;d.setAttribute('aria-label',t);
+}
+/* ---- live flow graph: signed rpm (+ clockwise, - counter-clockwise) against time ---- */
+const GR={d:[],win:60000};
+function simRamp(){const m=SQ.sim;
+  if(m.ramp&&m.run&&SQ.state===1){
+    const R=m.ramp,f=Math.min(1,Math.max(0,(SQ.len-SQ.left+(performance.now()-SQ.t0)*SQ.spd)/R.len));
+    const g=R.shape?(1-Math.exp(-4*f))/(1-Math.exp(-4)):f;
+    const v=R.from+(R.to-R.from)*g;m.aRpm=Math.max(0.1,Math.round(Math.abs(v)*10)/10);m.aCw=v>=0;m.cw=m.aCw;
+    if(f>=1&&R.to===0){m.run=false;m.ramp=null}
+    return}
+  if(m.ramp)return;
+  m.aRpm=m.rpm;m.aCw=m.cw}
+function gSample(){
+  const now=Date.now();
+  simRamp();
+  const v=online?(S.run?(S.aCw?1:-1)*S.aRpm:0):null;
+  const sm=SQ.sim,s=SQ.state===1||SQ.state===2?(SQ.state===1&&sm.run?(sm.aCw?1:-1)*sm.aRpm:0):null;
+  GR.d.push({t:now,v,s});
+  while(GR.d.length&&GR.d[0].t<now-120000)GR.d.shift();
+  drawGraph();
+}
+function drawGraph(){
+  const c=$('gcv'),r=c.getBoundingClientRect();if(!r.width)return;
+  const dpr=window.devicePixelRatio||1;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
+  const g=c.getContext('2d');g.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
+  const ink=col('--ink'),mute=col('--mute'),acc=col('--acc'),line=col('--line');
+  const W=r.width,H=r.height,L=48,R=24,T=18,B=26,pw=W-L-R,y0=(T+H-B)/2,ph=(H-T-B)/2,now=Date.now(),win=GR.win,t0=now-win;
+  const vis=GR.d.filter(p=>p.t>=t0-1500);
+  let mx=0;for(const p of vis)mx=Math.max(mx,Math.abs(p.v||0),Math.abs(p.s||0));
+  const ymax=[10,20,50,100].find(v=>v>=mx)||100,X=t=>L+(t-t0)/win*pw,Y=v=>y0-v/ymax*ph;
+  g.font='12px system-ui,sans-serif';g.textBaseline='middle';
+  g.strokeStyle=line;g.lineWidth=1;
+  for(const f of[-.5,.5]){g.beginPath();g.moveTo(L,y0+f*ph);g.lineTo(L+pw,y0+f*ph);g.stroke()}
+  g.save();g.beginPath();g.rect(L,T,pw,H-T-B);g.clip();
+  const path=(k,color,dash)=>{
+    g.strokeStyle=color;g.lineWidth=2;g.setLineDash(dash||[]);g.beginPath();let prev=null;
+    for(const p of vis){const v=p[k];if(v==null){prev=null;continue}
+      const x=X(p.t),y=Y(v);if(prev===null)g.moveTo(x,y);else{g.lineTo(x,prev);g.lineTo(x,y)}prev=y}
+    if(prev!==null)g.lineTo(L+pw,prev);g.stroke();g.setLineDash([]);
+  };
+  path('s',mute,[6,4]);path('v',acc);
+  g.restore();
+  g.strokeStyle=ink;g.lineWidth=2;                                   // axes like the sketch: Y axis, X axis through zero
+  g.beginPath();g.moveTo(L,T);g.lineTo(L,H-B);g.moveTo(L,y0);g.lineTo(L+pw,y0);g.stroke();
+  g.fillStyle=mute;g.textAlign='right';
+  g.fillText('+'+ymax,L-6,T+2);g.fillText('0',L-6,y0);g.fillText('−'+ymax,L-6,H-B-2);
+  g.textAlign='left';g.fillText('▲ CW',L+8,T+8);g.fillText('▼ CCW',L+8,H-B-8);
+  g.textAlign='right';g.fillText('rpm',L-6,H-B+12);g.fillText('time',L+pw,y0-10);
+  g.textAlign='left';g.fillText('−'+(win>=60000?win/60000+' min':win/1000+' sec'),L,H-8);
+  g.textAlign='right';g.fillText('now',L+pw,H-8);
+}
+$('gWin').onchange=()=>{GR.win=+$('gWin').value;drawGraph()};
+$('gClear').onclick=()=>{GR.d=[];drawGraph()};
+window.addEventListener('resize',drawGraph);
+let PACC=0;try{PACC=Math.max(0,parseFloat(localStorage.getItem('bt100acc_v1'))||0)}catch(e){}
+$('accP').value=PACC;
+$('accP').onchange=e=>{let v=parseFloat(e.target.value);if(isNaN(v))v=PACC;PACC=Math.min(999.9,Math.max(0,Math.round(v*10)/10));e.target.value=PACC;try{localStorage.setItem('bt100acc_v1',PACC)}catch(x){}tx('J '+Math.round(PACC*10))};
+/* ---- volume: calibration, device counters (ESP32) and test-run simulation ---- */
+var TABSEQ;
+const DV={init:false,has:false,tot:0,net:0,cur:0,cyc:0,cal:false,loops:[]},SV={tot:0,net:0,cur:0,loops:[],cyc:0,t:0};
+let CAL={tube:'',id:1,path:40,rows:[]};
+try{const c=JSON.parse(localStorage.getItem('bt100cal_v1'));if(c&&Array.isArray(c.rows))CAL=Object.assign(CAL,c)}catch(e){}
+const saveCal=()=>{try{localStorage.setItem('bt100cal_v1',JSON.stringify(CAL))}catch(e){}};
+function calFit(){
+  const pts=CAL.rows.map(r=>({x:+r.rpm,y:(+r.ml)/(+r.min)})).filter(p=>p.x>0&&isFinite(p.y)&&p.y>0);
+  const n=pts.length;
+  if(!n){const A=Math.PI*Math.pow((+CAL.id||0)/2,2),a=A*Math.PI*(+CAL.path||0)*0.85/1000;return{mode:'est',a,b:0,n:0,r2:null}}
+  const mx=pts.reduce((t,p)=>t+p.x,0)/n,my=pts.reduce((t,p)=>t+p.y,0)/n;
+  const sxx=pts.reduce((t,p)=>t+(p.x-mx)**2,0);
+  if(n<2||sxx<1e-9){return{mode:'cal',a:pts.reduce((t,p)=>t+p.y/p.x,0)/n,b:0,n,r2:null}}
+  const a=pts.reduce((t,p)=>t+(p.x-mx)*(p.y-my),0)/sxx,b=my-a*mx;
+  const ss=pts.reduce((t,p)=>t+(p.y-my)**2,0),sr=pts.reduce((t,p)=>t+(p.y-(a*p.x+b))**2,0);
+  if(a<=0)return{mode:'est',a:calFit.est(),b:0,n,r2:null,bad:true};
+  return{mode:'cal',a,b,n,r2:ss>0?1-sr/ss:1}}
+calFit.est=()=>Math.PI*Math.pow((+CAL.id||0)/2,2)*Math.PI*(+CAL.path||0)*0.85/1000;
+const calFlow=rpm=>{const f=calFit();return Math.max(0,f.a*rpm+f.b)};
+function sendCal(){if(!online)return;const f=calFit();tx('Y '+Math.round(f.a*1e4)+' '+Math.round(f.b*1e4))}
+function renderCalRows(){
+  $('calRows').innerHTML=CAL.rows.map((r,i)=>`<tr><td><input data-r="${i}" data-k="rpm" type="number" min="0.1" max="100" step="0.1" value="${esc(r.rpm)}"></td><td><input data-r="${i}" data-k="ml" type="number" min="0" step="0.01" value="${esc(r.ml)}"></td><td><input data-r="${i}" data-k="min" type="number" min="0.01" step="0.01" value="${esc(r.min)}"></td><td id="cq${i}">–</td><td><button data-del="${i}" aria-label="Delete point" style="min-height:0;padding:2px 8px">×</button></td></tr>`).join('');
+  calCalc()}
+function calCalc(){
+  CAL.rows.forEach((r,i)=>{const q=(+r.ml)/(+r.min),el=$('cq'+i);if(el)el.textContent=isFinite(q)&&q>0?q.toFixed(3):'–'});
+  const f=calFit();
+  $('calFit').textContent=f.mode==='cal'?`Calibrated from ${f.n} point${f.n>1?'s':''}: flow = ${f.a.toFixed(4)} mL/min per rpm`+(f.b?` ${f.b<0?'−':'+'} ${Math.abs(f.b).toFixed(3)} mL/min`:'')+` (≈ ${(f.a*1000).toFixed(1)} µL per revolution)`+(f.r2!=null?`, R² = ${f.r2.toFixed(4)}`:' – add more speeds for a fit')+'.':`${f.bad?'The calibration points give a negative slope, so the rough estimate is used. ':''}Not calibrated: rough estimate ≈ ${(f.a*1000).toFixed(1)} µL per revolution from the tubing size (±30 % or worse). Add calibration points for an accurate volume.`;
+  renderVol()}
+$('cTube').value=CAL.tube;$('cId').value=CAL.id;$('cPath').value=CAL.path;
+$('cTube').onchange=e=>{CAL.tube=e.target.value.slice(0,30);saveCal()};
+for(const [id,k,lo,hi] of [['cId','id',0.1,10],['cPath','path',10,100]])$(id).onchange=e=>{let v=parseFloat(e.target.value);if(isNaN(v))v=CAL[k];CAL[k]=Math.min(hi,Math.max(lo,v));e.target.value=CAL[k];saveCal();calCalc();sendCal()};
+$('calAdd').onclick=()=>{CAL.rows.push({rpm:10,ml:'',min:1});saveCal();renderCalRows()};
+$('calRows').addEventListener('change',e=>{const i=e.target.dataset.r;if(i==null)return;const v=parseFloat(e.target.value);CAL.rows[i][e.target.dataset.k]=isNaN(v)?'':v;saveCal();calCalc();sendCal()});
+$('calRows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;CAL.rows.splice(+b.dataset.del,1);saveCal();renderCalRows();sendCal()});
+function onVol(e){
+  const d=e.target.value;if(d.byteLength<18)return;
+  const tot=d.getUint32(0)/100,net=d.getInt32(4)/100,cur=d.getUint32(8)/100,last=d.getUint32(12)/100,cyc=d.getUint8(16);
+  if(!DV.init){DV.init=true;DV.cyc=cyc;DV.loops=[]}
+  else if(tot<DV.tot-0.005||cyc<DV.cyc){DV.loops=[];DV.cyc=0}
+  if(cyc>DV.cyc){DV.loops.push({n:cyc,ml:last});DV.cyc=cyc}
+  Object.assign(DV,{tot,net,cur,cal:!!(d.getUint8(17)&1)});renderVol()}
+function simVolReset(){Object.assign(SV,{tot:0,net:0,cur:0,loops:[],cyc:0,t:0})}
+function simLoopDone(){SV.cyc++;SV.loops.push({n:SV.cyc,ml:SV.cur});SV.cur=0}
+const fmtMl=v=>(v<0?'−':'')+Math.abs(v).toFixed(2)+' mL';
+function renderVol(){
+  const sim=TABSEQ&&SQ.mode==='test',V=sim?SV:DV,f=calFit();
+  $('vSrc').textContent=sim?'test run (simulated)':online?'pump (ESP32)':DV.has?'pump (last values)':'pump';
+  $('vTot').textContent=fmtMl(V.tot);$('vNet').textContent=fmtMl(V.net);$('vCur').textContent=fmtMl(V.cur);
+  const L=V.loops.slice(-12);
+  $('vLoops').innerHTML=L.map(l=>`<span><i style="font-style:normal;color:var(--mute)">Loop ${l.n}</i><b>${l.ml.toFixed(2)} mL</b></span>`).join('');
+  const avg=V.loops.length?V.loops.reduce((t,l)=>t+l.ml,0)/V.loops.length:null;
+  $('vHint').textContent=(V.loops.length?`${V.loops.length} loop${V.loops.length>1?'s':''} finished, average ${avg.toFixed(2)} mL per loop`+(V.loops.length>12?' (last 12 shown)':'')+'. ':'Per-loop volumes appear when a workflow finishes a loop. ')+(f.mode==='cal'?'':'Estimate only: not calibrated.')+(!sim&&online&&!DV.has?' Update the ESP32 to firmware V1.07 for volume counting.':'');
+}
+$('vReset').onclick=()=>{simVolReset();Object.assign(DV,{tot:0,net:0,cur:0,cyc:0,loops:[]});if(online)tx('N');renderVol()};
+function simVolTick(){
+  const now=performance.now(),dt=SV.t?(now-SV.t)/1000:0;SV.t=now;
+  if(SQ.state!==1||!SQ.sim.run)return;
+  const ml=calFlow(SQ.sim.aRpm)/60*Math.min(dt,1)*(SQ.spd||1);
+  SV.tot+=ml;SV.cur+=ml;SV.net+=SQ.sim.aCw?ml:-ml}
+setInterval(()=>{simVolTick();renderVol()},250);
+renderCalRows();
+setInterval(gSample,250);
+home();edUI();renderBoxes();render();drawGraph();
 </script></body></html>
